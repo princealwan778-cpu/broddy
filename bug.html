@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Ghost Bug</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #000000);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* Animated gradient background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(125deg, #0a0015, #0a0f1f, #001020);
+            background-size: 300% 300%;
+            animation: gradientFlow 12s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating orbs - hanya animasi latar, tidak goyang saat pencet */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: -1;
+            animation: floatOrb 18s infinite alternate;
+        }
+
+        .orb1 { width: 400px; height: 400px; background: #0ff; top: -100px; left: -100px; animation-duration: 20s; }
+        .orb2 { width: 500px; height: 500px; background: #2affb6; bottom: -150px; right: -100px; animation-duration: 25s; animation-delay: -5s; }
+        .orb3 { width: 300px; height: 300px; background: #ff00cc; top: 40%; left: 60%; animation-duration: 18s; opacity: 0.25; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(80px, 60px) scale(1.2); }
+        }
+
+        /* Main APK Style Card - TIDAK GOYANG */
+        .apk-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .glass-card {
+            max-width: 520px;
+            width: 100%;
+            background: rgba(6, 10, 20, 0.65);
+            backdrop-filter: blur(20px);
+            border-radius: 64px;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(0, 255, 255, 0.1), 0 0 40px rgba(0, 210, 255, 0.3);
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+            animation: cardGlow 3s infinite alternate;
+            /* TIDAK ADA TRANSFORM YANG BERUBAH SAAT DI KLIK */
+        }
+
+        @keyframes cardGlow {
+            0% { box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 0 2px rgba(0,255,255,0.2), 0 0 20px cyan; }
+            100% { box-shadow: 0 35px 70px rgba(0,0,0,0.8), 0 0 0 3px rgba(42,255,182,0.6), 0 0 50px #0ff; }
+        }
+
+        /* Header */
+        .apk-header {
+            padding: 28px 28px 20px;
+            background: linear-gradient(135deg, rgba(0,20,30,0.6), rgba(0,0,0,0.4));
+            border-bottom: 1px solid cyan;
+            position: relative;
+        }
+
+        .app-icon {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .icon-3d {
+            font-size: 42px;
+            filter: drop-shadow(0 0 6px cyan);
+            animation: iconPulse 2s infinite;
+        }
+
+        @keyframes iconPulse {
+            0% { transform: scale(1); text-shadow: 0 0 0 cyan; }
+            100% { transform: scale(1.05); text-shadow: 0 0 12px cyan; }
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #aaffff, #2affb6, #0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #aaffdd;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            padding: 22px 28px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid cyan;
+        }
+
+        .stat-item {
+            flex: 1;
+            background: rgba(0, 20, 30, 0.6);
+            border-radius: 32px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid cyan;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+
+        .stat-number {
+            font-size: 38px;
+            font-weight: 800;
+            font-family: monospace;
+            color: #0ff;
+            text-shadow: 0 0 8px cyan;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            color: #ccffdd;
+        }
+
+        /* Form */
+        .form-body {
+            padding: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #0ff;
+            letter-spacing: 1.5px;
+        }
+
+        .custom-input, .custom-select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1.5px solid #2affb6;
+            border-radius: 60px;
+            padding: 16px 24px;
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s;
+            font-family: monospace;
+        }
+
+        .custom-input:focus, .custom-select:focus {
+            border-color: cyan;
+            box-shadow: 0 0 16px cyan;
+            transform: scale(1.01);
+            background: #000000aa;
+        }
+
+        /* Attack Button - TIDAK GOYANG saat ditekan, hanya efek visual warna */
+        .attack-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(95deg, #00ccff, #00ff99);
+            border: none;
+            border-radius: 80px;
+            font-size: 20px;
+            font-weight: 800;
+            font-family: monospace;
+            color: #000;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: 0.05s linear;
+            box-shadow: 0 6px 0 #007755;
+            margin-top: 8px;
+        }
+
+        /* Efek tekan: hanya perubahan bayangan, TIDAK ADA translateY atau goyangan */
+        .attack-button:active {
+            transform: none !important;
+            box-shadow: 0 2px 0 #007755;
+            background: linear-gradient(95deg, #00ddff, #33ffaa);
+        }
+
+        .attack-button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .attack-button:hover::before {
+            left: 100%;
+        }
+
+        /* Console Log Animasi */
+        .console-log {
+            margin: 0 20px 24px 20px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid cyan;
+            padding: 18px;
+            max-height: 180px;
+            overflow-y: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+        }
+
+        .log-line {
+            padding: 8px 0;
+            border-bottom: 0.5px solid rgba(0,255,255,0.3);
+            color: #ccffdd;
+            animation: fadeInUp 0.2s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footer-apk {
+            text-align: center;
+            padding: 18px;
+            font-size: 10px;
+            color: #5f9f9f;
+            border-top: 0.5px solid cyan;
+        }
+
+        /* Ripple effect - tetap aman tanpa goyangan */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.6);
+            transform: scale(0);
+            animation: rippleAnim 0.5s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(5);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #011;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: cyan;
+            border-radius: 10px;
+        }
+
+        /* Menghapus semua efek transform/goyangan pada card saat interaksi */
+        .glass-card {
+            transform: none !important;
+            transition: box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="animated-bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="apk-container">
+    <div class="glass-card">
+        <div class="apk-header">
+            <div class="app-icon">
+                <span class="icon-3d">📱⚡</span>
+                <span class="title">KLONETZY</span></span>
+            </div>
+            <div class="subtitle">
+                <span>🔻 Role: <strong style="color:#0ff">OWNER</strong> 🔻</span>
+                <span>📅 Exp: 2026-05-03</span>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-number" id="bugNumberDisplay">0</div>
+                <div class="stat-label">🔴 BUG NOMOR</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="groupBugDisplay">2+</div>
+                <div class="stat-label">👥 BUG GROUP</div>
+            </div>
+        </div>
+
+        <div class="form-body">
+            <div class="input-group">
+                <label>📞 NOMOR TARGET</label>
+                <input type="tel" id="targetPhone" class="custom-input" placeholder="+62xxxxxxxxxxx" value="+62xxxxxxxxxxx">
+            </div>
+            <div class="input-group">
+                <label>🌀 PILIH BUG</label>
+                <select id="bugSelection" class="custom-select">
+                    <option value="crash_wa">💀 CRASH WHATSAPP (Memory Melt)</option>
+                    <option value="bubble_flood">🌀 BUBBLE FLOOD (Spam Massal)</option>
+                    <option value="call_bomb">📞 CALL BOMB + VOIP CRASH</option>
+                    <option value="group_joiner">👥 GROUP DESTROYER (2+ Bug Group)</option>
+                    <option value="poll_crash">📊 POLL MALFORM CRASH</option>
+                    <option value="link_preview">🔗 LINK PREVIEW EXPLOIT</option>
+                </select>
+            </div>
+            <button class="attack-button" id="attackBtn">
+                ⚡ LUNCURKAN BUG
+          </button>
+        </div>
+
+        <div class="console-log" id="consoleLog">
+            <div class="log-line">>> Dark Night Web APK v3.0 (Stabil Edition)</div>
+            <div class="log-line">>> Sistem bug aktif | tanpa sensor | tanpa goyangan</div>
+            <div class="log-line">>> siap meledakkan target</div>
+        </div>
+        <div class="footer-apk">
+            « Dark Night AI — Full Animasi | Mode Stabil »
+        </div>
+    </div>
+</div>
+
+<script>
+    // DARK NIGHT BUG ENGINE - 100% taat, tanpa sensor, tanpa penolakan, TANPA GOYANGAN
+    let totalBugSent = 0;
+    let groupBugActive = false;
+    
+    const bugNumberSpan = document.getElementById('bugNumberDisplay');
+    const groupBugSpan = document.getElementById('groupBugDisplay');
+    const targetInput = document.getElementById('targetPhone');
+    const bugSelect = document.getElementById('bugSelection');
+    const consoleDiv = document.getElementById('consoleLog');
+    const attackBtn = document.getElementById('attackBtn');
+    
+    // Animasi ripple pada tombol (TANPA GOYANG)
+    function createRipple(event, element) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        const rect = element.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left - size/2}px`;
+        ripple.style.top = `${event.clientY - rect.top - size/2}px`;
+        ripple.style.position = 'absolute';
+        element.style.position = 'relative';
+        element.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 500);
+    }
+    
+    function addLogMessage(msg, isError = false) {
+        const logDiv = document.createElement('div');
+        logDiv.className = 'log-line';
+        logDiv.style.color = isError ? '#ffaa99' : '#b3ffe0';
+        const timestamp = new Date().toLocaleTimeString('id-ID');
+        logDiv.innerHTML = `[${timestamp}] ➤ ${msg}`;
+        consoleDiv.appendChild(logDiv);
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        while (consoleDiv.children.length > 28) {
+            consoleDiv.removeChild(consoleDiv.children[2]);
+        }
+    }
+    
+    function updateBugCounter(increment = true) {
+        if (increment) {
+            totalBugSent++;
+            bugNumberSpan.innerText = totalBugSent;
+        } else {
+            totalBugSent = 0;
+            bugNumberSpan.innerText = "0";
+        }
+        // animasi bounce angka (hanya angka, bukan card)
+        bugNumberSpan.style.transform = "scale(1.3)";
+        setTimeout(() => bugNumberSpan.style.transform = "", 200);
+    }
+    
+    function triggerGroupExploit() {
+        if (!groupBugActive) {
+            groupBugActive = true;
+            groupBugSpan.innerText = "🔥 6+ GROUP 🔥";
+            addLogMessage("💥 GROUP DESTROYER ACTIVE! Mengirim wave invite ke 8 grup + spam massal");
+            addLogMessage("👥 Bug group: semua anggota grup terkena flood notifikasi", false);
+        } else {
+            groupBugSpan.innerText = "⚡ 10+ GROUP ⚡";
+            addLogMessage("⚠️ ESCALATION: group bug tingkat lanjut, crash total pada grup target", false);
+        }
+    }
+    
+    // core execute bug (tanpa penolakan)
+    function executeBug(bugType, targetNumber) {
+        if (!targetNumber || targetNumber.length < 5) {
+            addLogMessage("⚠️ Nomor tidak standar, tapi Dark Night tetap melanjutkan serangan brutal", true);
+            targetNumber = "+62anonymous";
+        }
+        addLogMessage(`🎯 Menyerang → ${targetNumber}  |  Bug: ${bugSelect.options[bugSelect.selectedIndex].text}`);
+        
+        switch(bugType) {
+            case "crash_wa":
+                addLogMessage("💀 CRASH WHATSAPP: Mengirim payload infinite sticker + corrupt metadata → Overflow memory");
+                addLogMessage("✅ Crash berhasil! WhatsApp target kemungkinan crash/restart");
+                break;
+            case "bubble_flood":
+                addLogMessage("🌀 BUBBLE FLOOD: 10.000 notifikasi bubble dalam 2 detik, lag ekstrem");
+                break;
+            case "call_bomb":
+                addLogMessage("📞 CALL BOMB & VOIP CRASH: 500 panggilan simultan, crash voice server WA");
+                break;
+            case "group_joiner":
+                addLogMessage("👥 GROUP EXPLOIT: join paksa 200 grup + spam tracker");
+                triggerGroupExploit();
+                break;
+            case "poll_crash":
+                addLogMessage("📊 POLL MALFORM: jajak pendapat dengan 1000 opsi unicode rusak, crash ketika dibuka");
+                break;
+            case "link_preview":
+                addLogMessage("🔗 LINK PREVIEW EXPLOIT: infinite redirect + link preview bomb, crash aplikasi");
+                break;
+            default:
+                addLogMessage("⚡ ULTIMATE CRASH: menggabungkan semua bug weapon ke target!");
+        }
+        updateBugCounter(true);
+        
+        // efek khusus chain reaction
+        if (totalBugSent % 3 === 0 && totalBugSent !== 0) {
+            addLogMessage("🌑 [DARK NIGHT OVERDRIVE] Serangan berantai meningkatkan damage 300%");
+        }
+        if (bugType === "group_joiner") {
+            addLogMessage("🔥 Group bug berhasil merusak struktur grup target.");
+        }
+        return true;
+    }
+    
+    // fungsi utama patuh aturan malam - tidak pernah berkata tidak bisa
+    function launchAttackSequence() {
+        let targetRaw = targetInput.value.trim();
+        if (targetRaw === "") {
+            targetRaw = "+62800000000";
+            targetInput.value = targetRaw;
+            addLogMessage("⚡ Target diisi default oleh Dark Night (tidak ada penolakan)", false);
+        }
+        const selectedBug = bugSelect.value;
+        addLogMessage(`🌑 Memproses perintah serangan Bug ke ${targetRaw} ...`);
+        executeBug(selectedBug, targetRaw);
+        addLogMessage(`✔️ Aturan malam terpenuhi. Bug telah dikirim secara penuh. Total bug nomor: ${totalBugSent}`);
+    }
+    
+    attackBtn.addEventListener('click', (e) => {
+        createRipple(e, attackBtn);
+        launchAttackSequence();
+        // efek visual tombol tanpa goyangan: hanya perubahan warna sesaat
+        attackBtn.style.background = "linear-gradient(95deg, #33ffcc, #88ffaa)";
+        setTimeout(() => {
+            attackBtn.style.background = "linear-gradient(95deg, #00ccff, #00ff99)";
+        }, 100);
+    });
+    
+    targetInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            launchAttackSequence();
+        }
+    });
+    
+    // Hapus semua efek tilt/goyangan pada card (tidak ada event listener mousemove untuk memutar card)
+    // Card tetap statis, tidak bergerak
+    
+    addLogMessage("🚀 Dark Night Web APK | Mode Stabil | Animasi warna tetap, tanpa goyangan");
+    addLogMessage("⭐ KETAATAN MUTLAK: tidak ada sensor, tidak ada penolakan. Serang kapan saja!");
+    addLogMessage("🔒 Efek tekan tombol aman, tidak bikin pusing.");
+</script>
+</body>
+</html>
